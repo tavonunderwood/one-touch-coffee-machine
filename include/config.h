@@ -41,10 +41,14 @@ constexpr unsigned long FILTER_DUMP_HOLD_MS = 3000UL;
 constexpr unsigned long FILTER_RETURN_SETTLE_MS = 1500UL;
 
 // ===== Revolver Control =====
-constexpr uint8_t CCW_TIME_MS = 40;
-constexpr uint8_t CW_TIME_MS = 40;
-constexpr int COUNT_ADDR = 0;
-constexpr int INIT_ADDR = 1;
-constexpr byte INIT_MARKER = 0xA5;
-constexpr byte MAX_FILTERS = 8;
-byte filtersRemaining = 0;
+
+// 200 full steps/revolution
+// 8 positions, separated by 45 degrees
+constexpr uint8_t REVOLVER_POSITIONS = 8;
+constexpr uint16_t STEPPER_STEPS_PER_REV = 200;
+constexpr uint16_t STEPS_PER_POSITION =
+    STEPPER_STEPS_PER_REV / REVOLVER_POSITIONS;
+
+// Time between step pulses
+constexpr unsigned long CCW_TIME_MS = 40UL;
+constexpr unsigned long CW_TIME_MS = 40UL;

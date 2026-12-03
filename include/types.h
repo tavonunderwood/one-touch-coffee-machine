@@ -8,6 +8,7 @@ enum class MachineState : uint8_t {
     BREW_WAIT,
     DISPOSING,
     RETURNING,
+    REFILLING,
     ERROR
 };
 

@@ -1,10 +1,21 @@
+
 #pragma once
+#include <Arduino.h>
 
 namespace FilterSystem {
-    void turnCCW();
+
+    constexpr uint8_t MAX_FILTERS = 8;
+
+    void begin();
+
     void turnCW();
+    void turnCCW();
+
+    uint8_t getFiltersRemaining();
+
+    void beginRefill();
+    bool isRefilling();
+    bool refillFilters();
+
     void filterDispensed();
-    void refillFilters();
-    extern byte filtersRemaining;
-    bool homing = false;
 }

@@ -1,69 +1,161 @@
+
 #include <Arduino.h>
-#include <Servo.h>
+#include <EEPROM.h>
+
 #include "Revolver.h"
 #include "pins.h"
 #include "config.h"
-#include <EEPROM.h>
 
 namespace {
-    Servo filterServo;
-}
 
-namespace FilterSystem {
-    void begin() {
+    // EEPROM addresses
+    constexpr int COUNT_ADDR = 0;
+    constexpr int INIT_ADDR = 1;
+    constexpr int REFILL_ADDR = 2;
 
-        uint8_t stateStartMs = millis();
-        //Begin homing sequence
-        homing = true;
+    constexpr uint8_t INIT_MARKER = 0xA5;
+    constexpr uint8_t REFILL_MARKER = 0x5A;
 
+    uint8_t filtersRemaining = 0;
+    bool refillInProgress = false;
 
-    }
-    void turnCCW() 
+    void moveStepper(uint16_t steps,
+                     bool clockwise,
+                     unsigned long stepIntervalMs)
     {
-        stateStartMs = millis();
-        digitalWrite(PIN_STEPPER_DIR, LOW); // Set direction to counter-clockwise
-        //200 pulses per 1.8 degrees of rotation.  25 pulses = 45 degrees of rotation.
-        //Send 25 puleses per second
-        if (homing) {
-            // Handle homing logic here
-        }
-        else {
-            for (int i = 0; i < 25; i ++)
-            {
-                digitalWrite(PIN_STEPPER_STEP, HIGH);
-                digitalWrite(PIN_STEPPER_STEP, LOW);
-                while (millis() - stateStartMs >= CCW_TIME_MS) 
-                {
-                    // Wait for the specified time to elapse
-                }
-            }
+        digitalWrite(PIN_STEPPER_DIR,
+                     clockwise ? HIGH : LOW);
 
-            }
-    }
+        delayMicroseconds(10);
 
-    void turnCW() 
-    {
-        digitalWrite(PIN_STEPPER_DIR, HIGH); // Set direction to clockwise
-        //200 pulses per 1.8 degrees of rotation.  25 pulses = 45 degrees of rotation.
-        for (int i = 0; i < 25; i ++)
+        for (uint16_t i = 0; i < steps; i++)
         {
             digitalWrite(PIN_STEPPER_STEP, HIGH);
+            delayMicroseconds(10);
+
             digitalWrite(PIN_STEPPER_STEP, LOW);
-            while (millis() - stateStartMs >= CW_TIME_MS) 
-            {
-                // Wait for the specified time to elapse
-            }
+            delay(stepIntervalMs);
         }
     }
-    void filterDispensed() {
-        // Handle the logic for when the filter has been dispensed
-        if (filtersRemaining == 0) return;
 
-        filtersRemaining--;
+} // Anonymous namespace
 
-        // Save to nonvolatile memory
-        EEPROM.update(COUNT_ADDR, filtersRemaining);
+namespace FilterSystem {
+
+    void begin()
+    {
+        pinMode(PIN_STEPPER_DIR, OUTPUT);
+        pinMode(PIN_STEPPER_STEP, OUTPUT);
+        pinMode(PIN_STEPPER_SLEEP, OUTPUT);
+
+        digitalWrite(PIN_STEPPER_STEP, LOW);
+        digitalWrite(PIN_STEPPER_SLEEP, HIGH);
+
+        delay(2);
+
+        uint8_t saved = EEPROM.read(COUNT_ADDR);
+
+        if (EEPROM.read(INIT_ADDR) != INIT_MARKER ||
+            saved > MAX_FILTERS)
+        {
+            filtersRemaining = 0;
+            EEPROM.update(COUNT_ADDR, 0);
+            EEPROM.update(INIT_ADDR, INIT_MARKER);
+        }
+        else
+        {
+            filtersRemaining = saved;
+        }
+
+        // Restore refill state after power loss.
+        refillInProgress =
+            EEPROM.read(REFILL_ADDR) == REFILL_MARKER;
+
+        Serial.print(F("[FILTER] Remaining: "));
+        Serial.println(filtersRemaining);
     }
 
+    void turnCW()
+    {
+        moveStepper(STEPS_PER_POSITION,
+                    true, CW_TIME_MS);
+    }
 
-}
+    void turnCCW()
+    {
+        moveStepper(STEPS_PER_POSITION,
+                    false, CCW_TIME_MS);
+    }
+
+    uint8_t getFiltersRemaining()
+    {
+        return filtersRemaining;
+    }
+
+    bool isRefilling()
+    {
+        return refillInProgress;
+    }
+
+    void beginRefill()
+    {
+        if (filtersRemaining >= MAX_FILTERS)
+            return;
+
+        refillInProgress = true;
+
+        EEPROM.update(REFILL_ADDR, REFILL_MARKER);
+
+        Serial.print(F("[REFILL] Loaded: "));
+        Serial.println(filtersRemaining);
+    }
+
+    // Called once for each confirmed filter insertion.
+    // Returns true when all 8 filters are loaded.
+    bool refillFilters()
+    {
+        if (!refillInProgress)
+            return false;
+
+        if (filtersRemaining >= MAX_FILTERS)
+            return true;
+
+        // Advance to the next loading position.
+        turnCCW();
+
+        // Count the confirmed filter.
+        ++filtersRemaining;
+
+        // Save progress after each insertion.
+        EEPROM.update(COUNT_ADDR, filtersRemaining);
+
+        Serial.print(F("[REFILL] Loaded: "));
+        Serial.print(filtersRemaining);
+        Serial.print(F("/"));
+        Serial.println(MAX_FILTERS);
+
+        if (filtersRemaining == MAX_FILTERS)
+        {
+            refillInProgress = false;
+            EEPROM.update(REFILL_ADDR, 0);
+
+            Serial.println(F("[REFILL] Complete."));
+            return true;
+        }
+
+        return false;
+    }
+
+    void filterDispensed()
+    {
+        if (refillInProgress || filtersRemaining == 0)
+            return;
+
+        --filtersRemaining;
+        EEPROM.update(COUNT_ADDR, filtersRemaining);
+
+        Serial.print(F("[FILTER] Remaining: "));
+        Serial.println(filtersRemaining);
+    }
+
+} // namespace FilterSystem

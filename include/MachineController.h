@@ -1,5 +1,14 @@
 #pragma once
-#include "types.h"
+
+enum class MachineState {
+    IDLE,
+    GRINDING,
+    BREW_WAIT,
+    DISPOSING,
+    RETURNING,
+    REFILLING,
+    ERROR
+};
 
 void initializeMachine();
 void updateMachine();

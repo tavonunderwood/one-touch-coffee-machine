@@ -16,7 +16,7 @@ constexpr unsigned long BUTTON_DEBOUNCE_MS = 40UL;
 // Current prototype runs the Pololu 50:1 gearmotor at fixed PWM.
 // Dose is estimated from elapsed time; there is no speed feedback.
 constexpr uint8_t GRINDER_PWM_VALUE = 250;  // TODO: Chaange this
-constexpr bool GRINDER_DIRECTION_HIGH = false;
+constexpr bool GRINDER_DIRECTION_HIGH = true;
 constexpr unsigned long MIN_GRIND_TIME_MS = 5000UL;
 constexpr unsigned long MAX_GRIND_TIME_MS = 90000UL;
 constexpr unsigned long DEFAULT_GRIND_TIME_MS = 30000UL; //30 seconds for ~ 6.13 grams
@@ -30,7 +30,7 @@ constexpr float GRAMS_PER_MINUTE = APPROX_GRAMS_PER_100_REVS * APPROX_GRINDER_RP
 
 // ===== Demonstration brewing =====
 // No heater/water/pump used: this is just a timed pause.
-constexpr unsigned long BREW_SIMULATION_TIME_MS = 120000UL;
+constexpr unsigned long BREW_SIMULATION_TIME_MS = 12000UL;
 
 // ===== Filter disposal servo =====
 // These are servo commands, not guaranteed actual shaft displacement.
@@ -42,13 +42,40 @@ constexpr unsigned long FILTER_RETURN_SETTLE_MS = 1500UL;
 
 // ===== Revolver Control =====
 
-// 200 full steps/revolution
-// 8 positions, separated by 45 degrees
-constexpr uint8_t REVOLVER_POSITIONS = 8;
-constexpr uint16_t STEPPER_STEPS_PER_REV = 200;
-constexpr uint16_t STEPS_PER_POSITION =
-    STEPPER_STEPS_PER_REV / REVOLVER_POSITIONS;
+//BIGTREETech MP6500 stepper driver
+// constexpr uint8_t REVOLVER_POSITIONS = 8;
+// constexpr uint16_t MOTOR_FULL_STEPS_PER_REV = 200;
+// constexpr uint8_t MICROSTEP_DIVISOR = 8;
 
-// Time between step pulses
-constexpr unsigned long CCW_TIME_MS = 40UL;
-constexpr unsigned long CW_TIME_MS = 40UL;
+// constexpr uint16_t STEPPER_STEPS_PER_REV =
+//     MOTOR_FULL_STEPS_PER_REV * MICROSTEP_DIVISOR;
+
+// constexpr uint16_t STEPS_PER_POSITION =
+//     STEPPER_STEPS_PER_REV / REVOLVER_POSITIONS;
+
+// // 200 pulses x 5 ms = approximately 1 second
+// constexpr unsigned long CW_TIME_MS = 5UL;
+// constexpr unsigned long CCW_TIME_MS = 5UL;
+
+
+ // ===== Revolver Control =====
+
+ // Pololu MP6500 in full-step mode
+//  constexpr uint8_t REVOLVER_POSITIONS = 8;
+
+//  constexpr uint16_t STEPPER_STEPS_PER_REV = 200;
+
+//  constexpr uint16_t STEPS_PER_POSITION =
+//      STEPPER_STEPS_PER_REV / REVOLVER_POSITIONS;
+
+//  // 25 pulses at 40 ms each = approximately 1 second
+//  constexpr unsigned long CW_TIME_MS = 40UL;
+//  constexpr unsigned long CCW_TIME_MS = 40UL;
+
+
+  // ===== Stepper Motor: Four-Input Driver =====
+
+ constexpr uint8_t PIN_STEPPER_AIN1 = 24;
+ constexpr uint8_t PIN_STEPPER_AIN2 = 25;
+ constexpr uint8_t PIN_STEPPER_BIN1 = 26;
+ constexpr uint8_t PIN_STEPPER_BIN2 = 27;

@@ -1,6 +1,7 @@
 
 #include <Arduino.h>
 #include <EEPROM.h>
+#include <Stepper.h>
 
 #include "Revolver.h"
 #include "pins.h"
@@ -15,7 +16,8 @@ namespace {
 
     constexpr uint8_t INIT_MARKER = 0xA5;
     constexpr uint8_t REFILL_MARKER = 0x5A;
-
+    
+    Stepper* myStepper = nullptr;
     uint8_t filtersRemaining = 0;
     bool refillInProgress = false;
 
@@ -49,8 +51,11 @@ namespace FilterSystem {
         pinMode(PIN_STEPPER_SLEEP, OUTPUT);
 
         digitalWrite(PIN_STEPPER_STEP, LOW);
+
+        // Wake up the Pololu MP6500
         digitalWrite(PIN_STEPPER_SLEEP, HIGH);
 
+        // Allow the driver to wake up
         delay(2);
 
         uint8_t saved = EEPROM.read(COUNT_ADDR);

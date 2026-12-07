@@ -72,10 +72,14 @@ constexpr unsigned long FILTER_RETURN_SETTLE_MS = 1500UL;
 //  constexpr unsigned long CW_TIME_MS = 40UL;
 //  constexpr unsigned long CCW_TIME_MS = 40UL;
 
+ // ===== Revolver Configuration =====
 
-  // ===== Stepper Motor: Four-Input Driver =====
+ constexpr uint8_t REVOLVER_POSITIONS = 8;
 
- constexpr uint8_t PIN_STEPPER_AIN1 = 24;
- constexpr uint8_t PIN_STEPPER_AIN2 = 25;
- constexpr uint8_t PIN_STEPPER_BIN1 = 26;
- constexpr uint8_t PIN_STEPPER_BIN2 = 27;
+ constexpr uint16_t STEPPER_STEPS_PER_REV = 200;
+
+ constexpr uint16_t STEPS_PER_POSITION =
+     STEPPER_STEPS_PER_REV / REVOLVER_POSITIONS;
+
+ // Stepper.h takes speed in RPM.
+ constexpr long STEPPER_RPM = 8;

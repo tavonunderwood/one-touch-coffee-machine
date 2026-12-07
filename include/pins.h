@@ -2,7 +2,7 @@
 #include <Arduino.h>
 
 // ===== Rotary Encoder =====
-constexpr uint8_t PIN_ENCODER_A = 22;
+constexpr uint8_t PIN_ENCODER_A = 34;
 constexpr uint8_t PIN_ENCODER_B = 30;
 constexpr uint8_t PIN_ENCODER_BUTTON = 2;
 
@@ -23,3 +23,10 @@ constexpr uint8_t PIN_STATUS_LED = LED_BUILTIN;
 constexpr uint8_t PIN_STEPPER_STEP = 6;
 constexpr uint8_t PIN_STEPPER_DIR = 7;
 constexpr uint8_t PIN_STEPPER_SLEEP = 8;
+
+  // ===== Stepper Motor: Four-Input Driver =====
+
+ constexpr uint8_t PIN_STEPPER_AIN1 = 24;
+ constexpr uint8_t PIN_STEPPER_AIN2 = 25;
+ constexpr uint8_t PIN_STEPPER_BIN1 = 26;
+ constexpr uint8_t PIN_STEPPER_BIN2 = 27;

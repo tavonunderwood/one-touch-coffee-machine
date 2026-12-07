@@ -16,29 +16,29 @@ namespace {
 
     constexpr uint8_t INIT_MARKER = 0xA5;
     constexpr uint8_t REFILL_MARKER = 0x5A;
-    
+
     Stepper* myStepper = nullptr;
     uint8_t filtersRemaining = 0;
     bool refillInProgress = false;
 
-    void moveStepper(uint16_t steps,
-                     bool clockwise,
-                     unsigned long stepIntervalMs)
-    {
-        digitalWrite(PIN_STEPPER_DIR,
-                     clockwise ? HIGH : LOW);
+    // void moveStepper(uint16_t steps,
+    //                  bool clockwise,
+    //                  unsigned long stepIntervalMs)
+    // {
+    //     digitalWrite(PIN_STEPPER_DIR,
+    //                  clockwise ? HIGH : LOW);
 
-        delayMicroseconds(10);
+    //     delayMicroseconds(10);
 
-        for (uint16_t i = 0; i < steps; i++)
-        {
-            digitalWrite(PIN_STEPPER_STEP, HIGH);
-            delayMicroseconds(10);
+    //     for (uint16_t i = 0; i < steps; i++)
+    //     {
+    //         digitalWrite(PIN_STEPPER_STEP, HIGH);
+    //         delayMicroseconds(10);
 
-            digitalWrite(PIN_STEPPER_STEP, LOW);
-            delay(stepIntervalMs);
-        }
-    }
+    //         digitalWrite(PIN_STEPPER_STEP, LOW);
+    //         delay(stepIntervalMs);
+    //     }
+    // }
 
 } // Anonymous namespace
 
@@ -46,18 +46,20 @@ namespace FilterSystem {
 
     void begin()
     {
-        pinMode(PIN_STEPPER_DIR, OUTPUT);
-        pinMode(PIN_STEPPER_STEP, OUTPUT);
-        pinMode(PIN_STEPPER_SLEEP, OUTPUT);
+        // Initialize the four-input stepper controller.
+        // The static object is constructed only once.
+        static Stepper motor(
+            STEPPER_STEPS_PER_REV,
+            PIN_STEPPER_AIN1,
+            PIN_STEPPER_AIN2,
+            PIN_STEPPER_BIN1,
+            PIN_STEPPER_BIN2
+        );
 
-        digitalWrite(PIN_STEPPER_STEP, LOW);
+        myStepper = &motor;
+        myStepper->setSpeed(STEPPER_RPM);
 
-        // Wake up the Pololu MP6500
-        digitalWrite(PIN_STEPPER_SLEEP, HIGH);
-
-        // Allow the driver to wake up
-        delay(2);
-
+        // ===== EEPROM Initialization =====
         uint8_t saved = EEPROM.read(COUNT_ADDR);
 
         if (EEPROM.read(INIT_ADDR) != INIT_MARKER ||
@@ -80,16 +82,24 @@ namespace FilterSystem {
         Serial.println(filtersRemaining);
     }
 
-    void turnCW()
+    bool turnCW()
     {
-        moveStepper(STEPS_PER_POSITION,
-                    true, CW_TIME_MS);
+        if (myStepper == nullptr)
+            return false;
+
+        myStepper->step(STEPS_PER_POSITION);
+
+        return true;
     }
 
-    void turnCCW()
+    bool turnCCW()
     {
-        moveStepper(STEPS_PER_POSITION,
-                    false, CCW_TIME_MS);
+        if (myStepper == nullptr)
+            return false;
+
+        myStepper->step(-STEPS_PER_POSITION);
+
+        return true;
     }
 
     uint8_t getFiltersRemaining()

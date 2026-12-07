@@ -8,8 +8,8 @@ namespace FilterSystem {
 
     void begin();
 
-    void turnCW();
-    void turnCCW();
+    bool turnCW();
+    bool turnCCW();
 
     uint8_t getFiltersRemaining();
 

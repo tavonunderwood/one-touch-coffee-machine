@@ -30,7 +30,7 @@ constexpr float GRAMS_PER_MINUTE = APPROX_GRAMS_PER_100_REVS * APPROX_GRINDER_RP
 
 // ===== Demonstration brewing =====
 // No heater/water/pump used: this is just a timed pause.
-constexpr unsigned long BREW_SIMULATION_TIME_MS = 12000UL;
+constexpr unsigned long BREW_SIMULATION_TIME_MS = 120000UL;
 
 // ===== Filter disposal servo =====
 // These are servo commands, not guaranteed actual shaft displacement.
@@ -82,4 +82,4 @@ constexpr unsigned long FILTER_RETURN_SETTLE_MS = 1500UL;
      STEPPER_STEPS_PER_REV / REVOLVER_POSITIONS;
 
  // Stepper.h takes speed in RPM.
- constexpr long STEPPER_RPM = 8;
+ constexpr long STEPPER_RPM = 5;

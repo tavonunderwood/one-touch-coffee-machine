@@ -20,9 +20,9 @@ constexpr uint8_t PIN_STATUS_LED = LED_BUILTIN;
 
 // ===== Stepper Motor =====
 // Pololu MP6500 #2966
-constexpr uint8_t PIN_STEPPER_STEP = 6;
-constexpr uint8_t PIN_STEPPER_DIR = 7;
-constexpr uint8_t PIN_STEPPER_SLEEP = 8;
+// constexpr uint8_t PIN_STEPPER_STEP = 24;
+// constexpr uint8_t PIN_STEPPER_DIR = 25;
+// constexpr uint8_t PIN_STEPPER_SLEEP = 26;
 
   // ===== Stepper Motor: Four-Input Driver =====
 

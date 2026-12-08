@@ -7,6 +7,7 @@
 #include "pins.h"
 #include "config.h"
 
+//anonymous namespace for private variables and functions
 namespace {
 
     // EEPROM addresses
@@ -42,8 +43,11 @@ namespace {
 
 } // Anonymous namespace
 
+// ===== Revolver Control =====
 namespace FilterSystem {
 
+    // Initializes the stepper motor and reads EEPROM for filter count.
+    //EEPROM is non-volatile memory that retains data after power loss.
     void begin()
     {
         // Initialize the four-input stepper controller.
@@ -81,7 +85,7 @@ namespace FilterSystem {
         Serial.print(F("[FILTER] Remaining: "));
         Serial.println(filtersRemaining);
     }
-
+    // Turns the stepper motor clockwise by one filter position.
     bool turnCW()
     {
         if (myStepper == nullptr)
@@ -91,7 +95,7 @@ namespace FilterSystem {
 
         return true;
     }
-
+    // Turns the stepper motor counter-clockwise by one filter position.
     bool turnCCW()
     {
         if (myStepper == nullptr)
@@ -101,17 +105,18 @@ namespace FilterSystem {
 
         return true;
     }
-
+    // Returns the number of filters remaining in the carousel.
     uint8_t getFiltersRemaining()
     {
         return filtersRemaining;
     }
-
+    // Returns true if the system is currently in the process of refilling filters.
     bool isRefilling()
     {
         return refillInProgress;
     }
-
+    // Begins the refill process, allowing the user to add filters to the carousel.
+    // If the carousel is already full, this function does nothing.
     void beginRefill()
     {
         if (filtersRemaining >= MAX_FILTERS)
@@ -160,7 +165,7 @@ namespace FilterSystem {
 
         return false;
     }
-
+    // Called when a filter has been successfully dispensed.
     void filterDispensed()
     {
         if (refillInProgress || filtersRemaining == 0)

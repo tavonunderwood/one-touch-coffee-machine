@@ -1,11 +1,15 @@
-#pragma once
-#include <Arduino.h>
 
+#pragma once
+// ===== User Controls =====
+//button, encoder, and other user input handling
 namespace UserControls {
+
     void begin();
-    // Poll every loop. Changes the selected duration only while idle.
     void update(bool allowDurationChange);
-    // A one-shot event: returns true once per debounced push.
+
     bool consumeButtonPress();
+    bool consumeButtonLongPress();
+
     unsigned long selectedGrindTimeMs();
+
 }
